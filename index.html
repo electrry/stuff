@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Test grilă – Teoria comunicării nonverbale (recap)</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #0b0f1a; color: #e8eefc; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 22px; }
+    .card { background: #121a2b; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .sub { color: rgba(232,238,252,.75); font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); }
+    .progress { height: 10px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+    .bar { height: 100%; width: 0%; background: rgba(232,238,252,.85); border-radius: 999px; transition: width .25s ease; }
+    .q { margin-top: 10px; }
+    .q h2 { font-size: 18px; margin: 0 0 10px; }
+    .opt { display: block; padding: 12px 12px; margin: 10px 0; border-radius: 12px;
+           background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+           cursor: pointer; user-select: none; transition: transform .05s ease, background .2s ease, border-color .2s ease; }
+    .opt:hover { background: rgba(255,255,255,.08); }
+    .opt:active { transform: scale(.995); }
+    .opt input { margin-right: 10px; transform: translateY(1px); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button { background: rgba(232,238,252,.10); color: #e8eefc; border: 1px solid rgba(255,255,255,.14);
+             padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+    button:hover { background: rgba(232,238,252,.14); }
+    button.primary { background: rgba(232,238,252,.18); border-color: rgba(232,238,252,.35); }
+    button.primary:hover { background: rgba(232,238,252,.22); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .feedback { margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.10); }
+    .ok { background: rgba(0,255,160,.09); border-color: rgba(0,255,160,.22); }
+    .bad { background: rgba(255,70,70,.09); border-color: rgba(255,70,70,.22); }
+    .explain { color: rgba(232,238,252,.85); margin-top: 6px; line-height: 1.45; }
+    .footer { margin-top: 12px; color: rgba(232,238,252,.6); font-size: 12px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: rgba(232,238,252,.9); }
+    .reviewItem { border-top: 1px solid rgba(255,255,255,.08); padding-top: 12px; margin-top: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: rgba(232,238,252,.7); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Test grilă interactiv – Teoria comunicării nonverbale (recap)</h1>
+      <div class="sub">
+        Bazat pe suportul de curs: definiție, 12 componente, Harrison (1973), Darwin / Birdwhistell / Ekman &amp; Friesen,
+        Navarro &amp; Poynter (3F), Mehrabian vs Lapakko, Codoban, Chelcea, Schramm, Searle, Peirce/Morris, Sebeok,
+        premise onto/filogenetică. :contentReference[oaicite:1]{index=1}
+      </div>
+
+      <div class="row">
+        <span class="pill" id="pillCount">Întrebări: —</span>
+        <span class="pill" id="pillPos">Progres: —</span>
+        <span class="pill" id="pillScore">Scor: —</span>
+        <span class="pill" id="pillMode">Mod: feedback imediat</span>
+      </div>
+
+      <div class="progress"><div class="bar" id="bar"></div></div>
+
+      <div class="row" style="margin-top:10px">
+        <label class="pill" style="cursor:pointer">
+          <input id="instant" type="checkbox" checked style="margin-right:8px" />
+          Feedback imediat
+        </label>
+        <label class="pill" style="cursor:pointer">
+          <input id="shuffle" type="checkbox" checked style="margin-right:8px" />
+          Randomizează întrebările
+        </label>
+        <label class="pill" style="cursor:pointer">
+          <input id="limit" type="checkbox" checked style="margin-right:8px" />
+          20 întrebări (altfel 28)
+        </label>
+        <button class="primary" id="btnStart">Start</button>
+        <button id="btnRestart" disabled>Reîncepe</button>
+      </div>
+
+      <div class="q" id="quiz" style="display:none">
+        <h2 id="qText">—</h2>
+        <div id="opts"></div>
+
+        <div class="btns">
+          <button id="btnCheck" class="primary">Verifică</button>
+          <button id="btnNext" disabled>Următoarea</button>
+          <button id="btnSkip">Sari peste</button>
+        </div>
+
+        <div id="fb" class="feedback" style="display:none"></div>
+        <div class="footer" id="tip"></div>
+      </div>
+
+      <div id="result" style="display:none; margin-top:16px">
+        <h2 style="margin:0 0 10px">Rezultat</h2>
+        <div class="row" style="margin-bottom:10px">
+          <span class="pill" id="finalScore">—</span>
+          <span class="pill" id="finalStats">—</span>
+        </div>
+
+        <details>
+          <summary>Vezi recapitularea întrebărilor (cu răspunsuri)</summary>
+          <div id="review"></div>
+        </details>
+
+        <div class="footer">
+          Sugestie: refă testul de 2–3 ori cu randomizare activată; urmărește unde greșești și recitește punctele respective din suport.
+        </div>
+      </div>
+
+      <div class="footer" style="margin-top:14px">
+        <div class="mono">Hint: dacă vrei să-l transform în “quiz pe capitole” (Componente / Autori / Teorii / Critici), îți pot reorganiza setul de întrebări.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const ALL = [
+    {
+      q: "Definiția comunicării nonverbale din suport se referă la transmiterea mesajelor prin:",
+      a: ["expresii faciale, mișcări corporale, intonație, îmbrăcăminte și acțiuni conștiente/inconștiente",
+          "doar cuvinte și structură sintactică",
+          "numai tehnologie și mediere digitală",
+          "exclusiv simboluri scrise"],
+      c: 0,
+      e: "Comunicarea nonverbală include expresii faciale, mișcări, voce, îmbrăcăminte și acțiuni conștiente sau inconștiente."
+    },
+    {
+      q: "Comunicarea nonverbală este descrisă ca fiind:",
+      a: ["multimodală (are loc prin mai multe canale)", "monocanal (doar prin gesturi)", "strict verbală", "doar vizuală"],
+      c: 0,
+      e: "Suportul precizează explicit că este multimodală."
+    },
+    {
+      q: "Care dintre următoarele este una dintre cele 12 componente fundamentale ale comunicării nonverbale?",
+      a: ["oculesică (privire/contact vizual)", "morfologie sintactică", "gramatică generativă", "semantică lexicală"],
+      c: 0,
+      e: "Oculesica se referă la privire/contact vizual."
+    },
+    {
+      q: "Haptica se referă la:",
+      a: ["atingere și contact fizic", "timpul în comunicare", "mirosuri", "distanță interpersonală"],
+      c: 0,
+      e: "Haptica = atingere/contact fizic."
+    },
+    {
+      q: "Proxemia se referă la:",
+      a: ["apropiere și distanță", "accentul pus pe cuvinte", "mișcarea mușchilor feței", "mirosuri"],
+      c: 0,
+      e: "Proxemia = gestionarea distanței/interspațiului interpersonal."
+    },
+    {
+      q: "Cronemica studiază:",
+      a: ["cum timpul influențează comunicarea", "cum mirosurile influențează comunicarea", "doar contactul vizual", "doar postura"],
+      c: 0,
+      e: "Cronemica = dimensiunea timpului în comunicare."
+    },
+    {
+      q: "Olfactica este:",
+      a: ["studiul mirosurilor", "studiul gesturilor", "studiul distanței", "studiul vocii"],
+      c: 0,
+      e: "Olfactica = mirosuri."
+    },
+    {
+      q: "Kinetica (în suport) este asociată cu autorul:",
+      a: ["Ray Birdwhistell", "Albert Mehrabian", "Wilbur Schramm", "John Searle"],
+      c: 0,
+      e: "Suportul menționează explicit: „Kinetica… autor: Ray Birdwhistell”."
+    },
+    {
+      q: "Harrison (1973) propune 4 categorii de coduri pentru comportamente nonverbale. Care NU este una dintre ele?",
+      a: ["Sintactice", "Performanță", "Artefactuale", "Contextuale"],
+      c: 0,
+      e: "Cele 4 categorii din suport: performanță, artefactuale, mediere, contextuale."
+    },
+    {
+      q: "În Harrison (1973), „artefactuale” se referă la:",
+      a: ["haine, obiecte simbolice, bijuterii", "mimică și expresii faciale", "timpul conversației", "distanța între persoane"],
+      c: 0,
+      e: "Artefactual = elemente precum haine/obiecte simbolice."
+    },
+    {
+      q: "În cele 3 abordări majore, „natura PRIMITIVĂ” este asociată cu:",
+      a: ["Charles Darwin", "Paul Ekman", "Septimiu Chelcea", "David Lapakko"],
+      c: 0,
+      e: "Darwin + (1872) despre expresiile emotivității la om și animale."
+    },
+    {
+      q: "Cartea lui Darwin menționată în suport (1872) este:",
+      a: ["Expresii ale emotivității la om și animale", "Speech Acts", "Mesaje Tăcute", "What Every Body Is Saying"],
+      c: 0,
+      e: "Suportul indică explicit titlul și anul."
+    },
+    {
+      q: "„Dimensiunea LINGVISTICĂ” în comunicarea nonverbală este legată de teoria:",
+      a: ["kinesică", "actelor de vorbire", "Mehrabian equation", "zoo-semio­tică"],
+      c: 0,
+      e: "Birdwhistell: mișcările corpului ca limbaj nonverbal → KINESICĂ."
+    },
+    {
+      q: "În suport, câte tipuri de kinesică sunt enumerate?",
+      a: ["3", "2", "4", "5"],
+      c: 0,
+      e: "Sunt listate: pre-kinesică, kinesică, socio-kinesică."
+    },
+    {
+      q: "„Socio-kinesica” se referă la:",
+      a: ["acțiuni cu semnificații diferite în funcție de cultură", "proporții fizice ale persoanei", "acțiuni strict biologice fără rol social", "doar expresii faciale universale"],
+      c: 0,
+      e: "Socio-kinesica depinde de cultură."
+    },
+    {
+      q: "„Componenta EMOȚIONALĂ” este asociată în suport cu:",
+      a: ["Paul Ekman și Friesen (1969)", "Charles Peirce și Morris", "Wilbur Schramm (1988)", "Aurel Codoban (2014)"],
+      c: 0,
+      e: "Ekman & Friesen: expresiile nonverbale sunt codificate emoțional."
+    },
+    {
+      q: "Navarro și Poynter (What Every Body Is Saying) propun „The 3 F’s”. Care este setul corect?",
+      a: ["Freeze, Flee, Fight", "Feed, Fight, Freeze", "Flee, Fuck, Feed", "Freeze, Feel, Fix"],
+      c: 0,
+      e: "În suport apare clar: Freeze, Flee, Fight."
+    },
+    {
+      q: "Suportul menționează 4 principii de supraviețuire (etologie). Care este combinația corectă?",
+      a: ["flight, fight, feed, procreere", "freeze, flee, fight, feed", "fight, focus, freeze, feed", "feed, flee, feel, fight"],
+      c: 0,
+      e: "Lista din suport: fugă, luptă, hrană, procreere."
+    },
+    {
+      q: "„Al doilea creier” din suport se referă la:",
+      a: ["sistemul nervos enteric (gut feeling)", "cortexul prefrontal", "amigdala exclusiv", "hipocampul"],
+      c: 0,
+      e: "Este menționat sistemul nervos enteric și ideea de „gut feeling”."
+    },
+    {
+      q: "În „sistemul cortico-limbic”, „creierul sălbatic” este asociat cu:",
+      a: ["amigdala", "cortexul prefrontal", "cerebelul", "trunchiul cerebral (exclusiv)"],
+      c: 0,
+      e: "Suport: amigdala reacționează impulsiv la stimuli – reacții nonverbale vizibile."
+    },
+    {
+      q: "„Creierul civilizat” este descris ca fiind responsabil de:",
+      a: ["luarea deciziilor raționale (cortex prefrontal)", "reacții impulsive la stimuli", "doar digestie", "doar reflexe posturale"],
+      c: 0,
+      e: "Suport: cortexul prefrontal = decizii raționale."
+    },
+    {
+      q: "Albert Mehrabian (Mesaje Tăcute, 1971) este asociat cu ideea că:",
+      a: ["nonverbalul e mai important decât verbalul (în anumite contexte)", "verbalul este singurul canal relevant", "nonverbalul nu există", "tehnologia determină totul"],
+      c: 0,
+      e: "Suportul menționează „Mehrabian Equation” și accentul pe nonverbal."
+    },
+    {
+      q: "Care este formula procentelor din „Mehrabian Equation” (așa cum apare în suport)?",
+      a: ["7% cuvinte, 38% tonul vocii, 55% expresii faciale", "10% cuvinte, 40% ton, 50% gesturi", "20% cuvinte, 30% ton, 50% expresii", "7% cuvinte, 55% ton, 38% expresii"],
+      c: 0,
+      e: "Suport: 7/38/55 (cuvinte/ton/expresii faciale)."
+    },
+    {
+      q: "David Lapakko (2007) susține că:",
+      a: ["„Communication is 93% nonverbal” e o legendă urbană; verbalul și nonverbalul nu sunt opuse", "Mehrabian are valoare științifică universală", "nonverbalul e mereu 93% indiferent de context", "doar expresiile faciale contează"],
+      c: 0,
+      e: "Suport: Lapakko critică suprasimplificarea și opoziția rigidă verbal/nonverbal."
+    },
+    {
+      q: "În suport, diferența importantă menționată de Lapakko este că nonverbalul este:",
+      a: ["instinctual", "strict logic", "exclusiv învățat prin școală", "doar tehnologic"],
+      c: 0,
+      e: "Suportul spune explicit: nonverbalul este instinctual."
+    },
+    {
+      q: "Aurel Codoban (Gesturi, Vorbe și Minciuni, 2014) este descris ca:",
+      a: ["având o viziune holistică; cuvintele sunt la fel de importante", "susținând 93% nonverbal ca regulă", "negând importanța cuvintelor", "autor al teoriei 3F"],
+      c: 0,
+      e: "Suport: Codoban nu e de acord cu Mehrabian și are viziune holistică."
+    },
+    {
+      q: "Septimiu Chelcea este menționat în suport ca:",
+      a: ["autor al primului manual universitar românesc despre comunicare nonverbală", "creatorul teoriei actelor de vorbire", "autor al zoo-semio­ticii", "autorul „Mesaje Tăcute”"],
+      c: 0,
+      e: "Suport: Chelcea – primul manual universitar românesc despre comunicare nonverbală."
+    },
+    {
+      q: "Wilbur Schramm (1988) apare la „Explicația comunicațională” cu ideea că:",
+      a: ["comunicarea are bazele în procese non-verbale", "semnele sunt doar convenții lingvistice", "nonverbalul e irelevant", "toată comunicarea e mediată tehnologic"],
+      c: 0,
+      e: "Suport: Schramm – bazele comunicării sunt în procese non-verbale."
+    },
+    {
+      q: "John Searle (Speech Acts, 1969) este asociat cu:",
+      a: ["teoria actelor de vorbire (orice comunicare începe cu un act)", "kinesica", "Mehrabian equation", "cronemica"],
+      c: 0,
+      e: "Suport: actele de vorbire – cuvântul amplifică și nuanțează semnificația."
+    },
+    {
+      q: "În suport, SEMIOTICA (Peirce și Morris) este prezentată ca:",
+      a: ["proces de codificare a semnului după reguli și transmitere către organisme vii", "doar studiul emoțiilor", "doar studiul gesturilor", "un sinonim pentru proxemie"],
+      c: 0,
+      e: "Suport: semn codificat după reguli identificabile, transmis către organisme vii."
+    },
+    {
+      q: "ZOOSEMIOTICA (Thomas A. Sebeok, 1963) se referă la:",
+      a: ["comportamente animale repetitive și interpretabile; extinde teoria lui Morris", "doar mirosuri în comunicare", "doar contact vizual", "doar comunicare umană"],
+      c: 0,
+      e: "Suport: Sebeok extinde semiotica lui Morris către comportamentul animal."
+    },
+    {
+      q: "În finalul suportului, opoziția ONTOGENETICĂ vs FILOGENETICĂ este descrisă ca:",
+      a: ["limbaj codat în creier vs evoluția de la pre-verbal la verbal", "verbal vs scris", "voce vs gesturi", "proxemie vs haptică"],
+      c: 0,
+      e: "Suport: premisa ontogenetică (codat în creier) vs premisa filogenetică (evoluție pre-verbal → verbal)."
+    }
+  ];
+
+  const el = (id) => document.getElementById(id);
+
+  const state = {
+    items: [],
+    i: 0,
+    score: 0,
+    correct: 0,
+    wrong: 0,
+    skipped: 0,
+    answered: false,
+    review: [] // {q, chosen, correctIndex, ok, e}
+  };
+
+  function shuffle(arr){
+    for (let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function setTop(){
+    el("pillCount").textContent = `Întrebări: ${state.items.length}`;
+    el("pillPos").textContent = `Progres: ${Math.min(state.i+1, state.items.length)}/${state.items.length}`;
+    el("pillScore").textContent = `Scor: ${state.score}`;
+    el("pillMode").textContent = el("instant").checked ? "Mod: feedback imediat" : "Mod: la final";
+    const pct = (state.i / state.items.length) * 100;
+    el("bar").style.width = `${pct}%`;
+  }
+
+  function currentSelected(){
+    const radios = document.querySelectorAll('input[name="opt"]');
+    for (const r of radios) if (r.checked) return Number(r.value);
+    return null;
+  }
+
+  function renderQuestion(){
+    setTop();
+    el("fb").style.display = "none";
+    el("fb").className = "feedback";
+    el("btnNext").disabled = true;
+    el("btnCheck").disabled = false;
+    state.answered = false;
+
+    const item = state.items[state.i];
+    el("qText").textContent = item.q;
+
+    const opts = el("opts");
+    opts.innerHTML = "";
+    item.a.forEach((txt, idx) => {
+      const lab = document.createElement("label");
+      lab.className = "opt";
+      lab.innerHTML = `<input type="radio" name="opt" value="${idx}"> ${txt}`;
+      opts.appendChild(lab);
+    });
+
+    el("tip").textContent = el("instant").checked
+      ? "Alege o variantă și apasă «Verifică» (primești explicație imediat)."
+      : "Alege o variantă și apasă «Următoarea». Explicațiile le vezi la final.";
+  }
+
+  function recordAnswer(chosen, ok){
+    const item = state.items[state.i];
+    state.review.push({
+      q: item.q,
+      options: item.a,
+      chosen,
+      correctIndex: item.c,
+      ok,
+      e: item.e
+    });
+  }
+
+  function showFeedback(ok, chosen){
+    const item = state.items[state.i];
+    const fb = el("fb");
+    fb.style.display = "block";
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    const chosenText = chosen === null ? "— (nespecificat)" : item.a[chosen];
+    const correctText = item.a[item.c];
+
+    fb.innerHTML = `
+      <div style="font-weight:700">${ok ? "Corect ✅" : "Greșit ❌"}</div>
+      <div class="explain"><b>Alegerea ta:</b> ${chosenText}</div>
+      <div class="explain"><b>Răspuns corect:</b> ${correctText}</div>
+      <div class="explain"><b>Explicație:</b> ${item.e}</div>
+    `;
+  }
+
+  function checkOrAdvance(){
+    const item = state.items[state.i];
+    const chosen = currentSelected();
+
+    if (!el("instant").checked){
+      // Mod fără feedback imediat: alegerea trebuie să existe ca să conteze.
+      if (chosen === null){
+        state.skipped += 1;
+        state.score += 0;
+        recordAnswer(null, false);
+      } else {
+        const ok = chosen === item.c;
+        if (ok){ state.score += 1; state.correct += 1; recordAnswer(chosen, true); }
+        else { state.wrong += 1; recordAnswer(chosen, false); }
+      }
+      next();
+      return;
+    }
+
+    // Feedback imediat
+    if (state.answered) return;
+
+    if (chosen === null){
+      showFeedback(false, null);
+      el("btnNext").disabled = false;
+      el("btnCheck").disabled = true;
+      state.skipped += 1;
+      recordAnswer(null, false);
+      state.answered = true;
+      return;
+    }
+
+    const ok = chosen === item.c;
+    if (ok){ state.score += 1; state.correct += 1; }
+    else { state.wrong += 1; }
+
+    recordAnswer(chosen, ok);
+    showFeedback(ok, chosen);
+    el("btnNext").disabled = false;
+    el("btnCheck").disabled = true;
+    state.answered = true;
+    setTop();
+  }
+
+  function next(){
+    state.i += 1;
+    if (state.i >= state.items.length){
+      finish();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function skip(){
+    if (el("instant").checked && state.answered === false){
+      // dacă sare fără să verifice, îl considerăm skip
+      state.skipped += 1;
+      recordAnswer(null, false);
+    } else if (!el("instant").checked){
+      state.skipped += 1;
+      recordAnswer(null, false);
+    }
+    next();
+  }
+
+  function finish(){
+    el("quiz").style.display = "none";
+    el("result").style.display = "block";
+    el("bar").style.width = "100%";
+
+    const total = state.items.length;
+    el("finalScore").textContent = `Scor: ${state.score}/${total}`;
+    el("finalStats").textContent = `Corecte: ${state.correct} • Greșite: ${state.wrong} • Sărite: ${state.skipped}`;
+
+    const review = el("review");
+    review.innerHTML = "";
+    state.review.forEach((r, idx) => {
+      const div = document.createElement("div");
+      div.className = "reviewItem";
+      const chosenTxt = (r.chosen === null) ? "— (sărit / fără răspuns)" : r.options[r.chosen];
+      const correctTxt = r.options[r.correctIndex];
+      div.innerHTML = `
+        <div style="font-weight:700">#${idx+1}. ${r.q}</div>
+        <div class="explain"><b>Alegerea ta:</b> ${chosenTxt}</div>
+        <div class="explain"><b>Corect:</b> ${correctTxt}</div>
+        <div class="explain"><b>Explicație:</b> ${r.e}</div>
+      `;
+      review.appendChild(div);
+    });
+
+    el("pillPos").textContent = `Progres: ${total}/${total}`;
+    el("pillScore").textContent = `Scor: ${state.score}`;
+    el("btnRestart").disabled = false;
+  }
+
+  function start(){
+    // reset
+    state.items = ALL.slice();
+    state.i = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.wrong = 0;
+    state.skipped = 0;
+    state.answered = false;
+    state.review = [];
+
+    if (el("limit").checked){
+      // 20 întrebări (dar păstrăm distribuție bună)
+      if (el("shuffle").checked) shuffle(state.items);
+      state.items = state.items.slice(0, 20);
+    } else {
+      if (el("shuffle").checked) shuffle(state.items);
+    }
+
+    el("result").style.display = "none";
+    el("quiz").style.display = "block";
+    el("btnRestart").disabled = false;
+    renderQuestion();
+  }
+
+  // UI events
+  el("btnStart").addEventListener("click", start);
+  el("btnRestart").addEventListener("click", start);
+  el("btnCheck").addEventListener("click", checkOrAdvance);
+  el("btnNext").addEventListener("click", next);
+  el("btnSkip").addEventListener("click", skip);
+
+  // initial pills
+  el("pillCount").textContent = "Întrebări: —";
+  el("pillPos").textContent = "Progres: —";
+  el("pillScore").textContent = "Scor: —";
+})();
+</script>
+</body>
+</html>
